@@ -23,15 +23,28 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const MIN_ENTRY_CHARS = 1;
+const MAX_ENTRY_CHARS = 160;
 
 const LINE =
   "Bitcoin $49,214 on Friday, Dec 18: $571M in spot-ETF inflows in the week to Dec 11 will squeeze crowded shorts near $49,000.";
 
-if (LINE.length < 1 || LINE.length > 160 || !/\S/.test(LINE)) {
-  throw new Error(`line fails the gate at ${LINE.length} characters`);
+function validateEntry(line: string): void {
+  if (
+    line.length < MIN_ENTRY_CHARS ||
+    line.length > MAX_ENTRY_CHARS ||
+    !/\S/.test(line)
+  ) {
+    throw new Error(`line fails the gate at ${line.length} characters`);
+  }
 }
 
+validateEntry(LINE);
+
 const dest = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const entryPath = join(dest, "entry.txt");
 mkdirSync(dest, { recursive: true });
-writeFileSync(`${dest}/entry.txt`, LINE, "utf8");
-console.log(`wrote ${dest}/entry.txt (${LINE.length} characters)`);
+writeFileSync(entryPath, LINE, "utf8");
+console.log(`wrote ${entryPath} (${LINE.length} characters)`);
